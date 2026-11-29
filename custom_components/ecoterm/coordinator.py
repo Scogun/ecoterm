@@ -27,6 +27,7 @@ class EcoTermCoordinator(DataUpdateCoordinator[EcoTermData]):
         )
         self.client = client
         self.latest_readings: dict[int, Reading] = {}
+        self.available_meter_ids: set[int] = set()
 
     async def _async_update_data(self) -> EcoTermData:
         try:
@@ -44,6 +45,7 @@ class EcoTermCoordinator(DataUpdateCoordinator[EcoTermData]):
             self.latest_readings = {
                 meter_id: reading for meter_id, (_, reading) in latest.items()
             }
+            self.available_meter_ids = {meter.id for meter in data.meters}
             return data
         except EcoTermAuthError as err:
             raise ConfigEntryAuthFailed(

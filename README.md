@@ -6,7 +6,8 @@ Custom Home Assistant integration for reading meter data from [EcoTerm](https://
 
 - Creates a Home Assistant device for each EcoTerm meter.
 - Adds sensors for the latest meter reading, period consumption, and adjusted consumption.
-- Exposes meter, building, reading-period, and device-error details as sensor attributes.
+- Adds a problem binary sensor for each meter, with the device error code and decoded error descriptions as attributes.
+- Adds diagnostic date sensors for the start and end of the latest reading period.
 - Refreshes data on a configurable interval from 1 to 24 hours.
 
 ## Installation with HACS
@@ -30,10 +31,12 @@ Each meter provides these sensors:
 | Meter reading | Latest final meter reading |
 | Consumption | Consumption for the reported period |
 | Adjusted consumption | Adjusted period consumption, when provided by EcoTerm |
+| Period start | Start date of the latest reading period (diagnostic) |
+| Period end | End date of the latest reading period (diagnostic) |
 
 Units are determined by the meter. The cumulative meter-reading sensor uses Home Assistant's water device class for cubic metres and energy device class for kWh, GJ, or MWh. Heat cost allocation readings (HCA units) are allocation units, not a direct measurement of energy, so they are not converted to kWh.
 
-Sensor attributes include the meter and building identifiers, building address and status flags, reading dates and values, and decoded device error codes when EcoTerm provides their definitions.
+Each meter also has a **Meter problem** binary sensor. It turns on when the latest reading reports a device error. Its attributes include the reported hexadecimal error code, device type, and decoded error descriptions when EcoTerm provides definitions for the error bits.
 
 ## License
 

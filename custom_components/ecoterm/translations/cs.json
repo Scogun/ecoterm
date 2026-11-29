@@ -1,0 +1,44 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "EcoTerm",
+        "description": "Zadejte klíč API a interval mezi požadavky na data v hodinách.",
+        "data": {
+          "api_key": "Klíč API",
+          "request_frequency": "Interval požadavků"
+        }
+      }
+    },
+    "error": {
+      "unknown": "Došlo k neočekávané chybě."
+    },
+    "abort": {
+      "already_configured": "Tento účet EcoTerm je již nakonfigurován."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "meter_reading": {
+        "name": "Odečet měřidla"
+      },
+      "consumption": {
+        "name": "Spotřeba"
+      },
+      "adjusted_consumption": {
+        "name": "Upravená spotřeba"
+      },
+      "period_start": {
+        "name": "Začátek období"
+      },
+      "period_end": {
+        "name": "Konec období"
+      }
+    },
+    "binary_sensor": {
+      "meter_problem": {
+        "name": "Problém měřidla"
+      }
+    }
+  }
+}

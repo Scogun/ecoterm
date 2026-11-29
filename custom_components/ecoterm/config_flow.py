@@ -22,7 +22,7 @@ class EcoTermConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             await self.async_set_unique_id(api_key)
             self._abort_if_unique_id_configured()
             return self.async_create_entry(
-                title=f"Ecoterm",
+                title="EcoTerm",
                 data={
                     CONF_REQUEST_FREQUENCY: request_frequency
                 }
