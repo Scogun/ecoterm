@@ -1,9 +1,8 @@
 {
   "domain": "ecoterm",
   "name": "EcoTerm",
-  "categories": [],
-  "requirements": [
-    "beautifulsoup4==4.14.3"
+  "categories": [
+    "energy.meters_monitoring"
   ],
   "codeowners": [
     "@Scogun"
@@ -11,7 +10,10 @@
   "config_flow": true,
   "documentation": "https://github.com/Scogun/EcoTerm",
   "integration_type": "service",
-  "iot_class": "local_polling",
+  "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/Scogun/EcoTerm/issues",
+  "requirements": [
+    "beautifulsoup4>=4.15.0"
+  ],
   "version": "0.1.0"
 }

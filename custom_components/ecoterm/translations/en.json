@@ -2,13 +2,19 @@
   "config": {
     "step": {
       "user": {
-        "title": "Config EcoTerm",
-        "description": "Provide API Key to be able request the date and requests frequency.",
+        "title": "EcoTerm",
+        "description": "Enter your API key and the interval, in hours, between data requests.",
         "data": {
-          "api_key": "API Key",
-          "request_frequency": "Requests Frequency"
+          "api_key": "API key",
+          "request_frequency": "Request interval"
         }
       }
+    },
+    "error": {
+      "unknown": "An unexpected error occurred."
+    },
+    "abort": {
+      "already_configured": "This EcoTerm account is already configured."
     }
   },
   "entity": {
@@ -21,6 +27,17 @@
       },
       "adjusted_consumption": {
         "name": "Adjusted consumption"
+      },
+      "period_start": {
+        "name": "Period start"
+      },
+      "period_end": {
+        "name": "Period end"
+      }
+    },
+    "binary_sensor": {
+      "meter_problem": {
+        "name": "Meter problem"
       }
     }
   }
