@@ -1,7 +1,9 @@
 {
   "domain": "ecoterm",
   "name": "EcoTerm",
-  "categories": [],
+  "categories": [
+    "energy.meters_monitoring"
+  ],
   "codeowners": [
     "@Scogun"
   ],
