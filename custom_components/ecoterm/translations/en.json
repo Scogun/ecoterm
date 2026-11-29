@@ -10,5 +10,18 @@
         }
       }
     }
+  },
+  "entity": {
+    "sensor": {
+      "meter_reading": {
+        "name": "Meter reading"
+      },
+      "consumption": {
+        "name": "Consumption"
+      },
+      "adjusted_consumption": {
+        "name": "Adjusted consumption"
+      }
+    }
   }
 }
