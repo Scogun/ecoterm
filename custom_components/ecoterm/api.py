@@ -1,5 +1,6 @@
 import asyncio
 import logging
+from typing import Any
 
 import aiohttp
 from bs4 import BeautifulSoup
@@ -8,6 +9,7 @@ from .model import EcoTermData
 
 LOGIN_URL = "https://ecoterm.odecet.eu"
 DATA_URL = "https://ecoterm.odecet.eu/api/my/readings"
+REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=30)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -30,10 +32,33 @@ class EcoTermApiClient:
         self._api_key = api_key
         self._session = session
 
+    async def _request(
+        self,
+        method: str,
+        url: str,
+        *,
+        json_response: bool = False,
+        **kwargs: Any,
+    ) -> Any:
+        """Perform an HTTP request with consistent status and timeout handling."""
+        try:
+            async with self._session.request(
+                method, url, timeout=REQUEST_TIMEOUT, **kwargs
+            ) as response:
+                if response.status in (401, 403):
+                    raise EcoTermAuthError("EcoTerm rejected the request")
+                if response.status != 200:
+                    raise EcoTermApiError(f"EcoTerm returned HTTP {response.status}")
+                if json_response:
+                    return await response.json()
+                return await response.text()
+        except (EcoTermAuthError, EcoTermApiError):
+            raise
+        except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as err:
+            raise EcoTermApiError(f"Could not complete EcoTerm request: {err}") from err
+
     async def _async_login(self) -> None:
-        async with self._session.get(LOGIN_URL) as login_page:
-            login_page.raise_for_status()
-            html = await login_page.text()
+        html = await self._request("GET", LOGIN_URL)
         soup = BeautifulSoup(html, "html.parser")
         token_input = soup.find("input", {"name": "__RequestVerificationToken"})
         if token_input is None or not token_input.get("value"):
@@ -45,40 +70,18 @@ class EcoTermApiClient:
             "password": "NULL"
         }
 
-        async with self._session.post(LOGIN_URL, data=payload) as post_resp:
-            post_resp.raise_for_status()
-            await post_resp.text()
+        await self._request("POST", LOGIN_URL, data=payload)
 
     async def async_get_readings(self) -> EcoTermData:
         try:
-            async with self._session.get(DATA_URL) as response:
-                if response.status in (401, 403):
-                    _LOGGER.debug("Session expired, re-authenticating...")
-                    await self._async_login()
-                    async with self._session.get(DATA_URL) as retry_response:
-                        if retry_response.status in (401, 403):
-                            retry_response.raise_for_status()
-                        if retry_response.status != 200:
-                            raise EcoTermApiError(
-                                f"EcoTerm returned HTTP {retry_response.status} after re-login"
-                            )
-                        payload = await retry_response.json()
-                        return EcoTermData.from_dict(payload)
-
-                if response.status != 200:
-                    raise EcoTermApiError(f"EcoTerm returned HTTP {response.status}")
-
-                payload = await response.json()
-                return EcoTermData.from_dict(payload)
-        except aiohttp.ClientResponseError as err:
-            if err.status in (401, 403):
-                raise EcoTermAuthError("EcoTerm rejected the API key or login") from err
-            raise EcoTermApiError(f"EcoTerm returned HTTP {err.status}") from err
-        except (
-            aiohttp.ClientError,
-            asyncio.TimeoutError,
-            KeyError,
-            TypeError,
-            ValueError,
-        ) as err:
+            try:
+                payload = await self._request(
+                    "GET", DATA_URL, json_response=True
+                )
+            except EcoTermAuthError:
+                _LOGGER.debug("Session expired, re-authenticating...")
+                await self._async_login()
+                payload = await self._request("GET", DATA_URL, json_response=True)
+            return EcoTermData.from_dict(payload)
+        except (KeyError, TypeError, ValueError) as err:
             raise EcoTermApiError(f"Could not fetch readings from EcoTerm: {err}") from err

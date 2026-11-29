@@ -55,7 +55,7 @@ async def async_setup_entry(
     """Set up EcoTerm meter sensors."""
     coordinator: EcoTermCoordinator = hass.data[DOMAIN][entry.entry_id]
     entities = [
-        EcoTermMeterSensor(coordinator, entry, meter, description)
+        EcoTermMeterSensor(coordinator, meter, description)
         for meter in coordinator.data.meters
         for description in SENSOR_DESCRIPTIONS
     ]
@@ -71,14 +71,13 @@ class EcoTermMeterSensor(CoordinatorEntity[EcoTermCoordinator], SensorEntity):
     def __init__(
         self,
         coordinator: EcoTermCoordinator,
-        entry: ConfigEntry,
         meter: Meter,
         description: EcoTermSensorDescription,
     ) -> None:
         super().__init__(coordinator)
         self.entity_description = description
         self._meter = meter
-        self._attr_unique_id = f"{entry.entry_id}_{meter.id}_{description.key}"
+        self._attr_unique_id = f"{meter.id}_{description.key}"
 
     @property
     def device_info(self) -> DeviceInfo:
@@ -90,10 +89,7 @@ class EcoTermMeterSensor(CoordinatorEntity[EcoTermCoordinator], SensorEntity):
         )
         return DeviceInfo(
             identifiers={
-                (
-                    DOMAIN,
-                    f"{self.coordinator.config_entry.entry_id}_{self._meter.id}",
-                )
+                (DOMAIN, str(self._meter.id))
             },
             name=f"{self._meter.type_name} meter {device_label}",
             model=f"{self._meter.type_name}",
@@ -129,19 +125,7 @@ class EcoTermMeterSensor(CoordinatorEntity[EcoTermCoordinator], SensorEntity):
     @property
     def _latest_reading(self) -> Reading | None:
         """Return the newest reading for this meter."""
-        return max(
-            (
-                reading
-                for reading in self.coordinator.data.readings
-                if reading.meter_id == self._meter.id
-            ),
-            key=lambda reading: (
-                reading.end_date,
-                reading.start_date,
-                reading.upload_id,
-            ),
-            default=None,
-        )
+        return self.coordinator.latest_readings.get(self._meter.id)
 
     @property
     def native_value(self) -> float | None:
