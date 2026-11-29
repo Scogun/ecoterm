@@ -9,6 +9,8 @@ Custom Home Assistant integration for reading meter data from [EcoTerm](https://
 - Adds a problem binary sensor for each meter, with the device error code and decoded error descriptions as attributes.
 - Adds diagnostic date sensors for the start and end of the latest reading period.
 - Refreshes data on a configurable interval from 1 to 24 hours.
+- Validates the API key during setup and supports reauthentication if it expires.
+- Lets you change the refresh interval later in the integration options.
 
 ## Installation with HACS
 
@@ -17,6 +19,7 @@ Custom Home Assistant integration for reading meter data from [EcoTerm](https://
 3. Restart Home Assistant.
 4. Go to **Settings > Devices & services > Add integration** and select **EcoTerm**.
 5. Enter your EcoTerm API key and choose the refresh interval in hours. The default is 1 hour.
+6. To change the interval later, open the EcoTerm entry under **Settings > Devices & services** and select **Configure**.
 
 ## Manual installation
 
