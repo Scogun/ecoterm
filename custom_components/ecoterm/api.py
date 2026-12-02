@@ -1,4 +1,5 @@
 import asyncio
+import json
 import logging
 from typing import Any
 
@@ -50,7 +51,15 @@ class EcoTermApiClient:
                 if response.status != 200:
                     raise EcoTermApiError(f"EcoTerm returned HTTP {response.status}")
                 if json_response:
-                    return await response.json()
+                    body = await response.text()
+                    try:
+                        return json.loads(body)
+                    except json.JSONDecodeError as err:
+                        # EcoTerm can redirect failed logins back to its HTML
+                        # sign-in page with HTTP 200 instead of returning 401.
+                        if "__RequestVerificationToken" in body or "<html" in body.lower():
+                            raise EcoTermAuthError("EcoTerm rejected the API key") from err
+                        raise EcoTermApiError("EcoTerm returned invalid JSON") from err
                 return await response.text()
         except (EcoTermAuthError, EcoTermApiError):
             raise

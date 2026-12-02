@@ -8,13 +8,30 @@
           "api_key": "API key",
           "request_frequency": "Request interval"
         }
+      },
+      "reauth_confirm": {
+        "title": "Reauthenticate EcoTerm",
+        "description": "Enter a valid EcoTerm API key.",
+        "data": {
+          "api_key": "API key"
+        }
+      },
+      "init": {
+        "title": "EcoTerm options",
+        "description": "Set the interval, in hours, between data requests.",
+        "data": {
+          "request_frequency": "Request interval"
+        }
       }
     },
     "error": {
-      "unknown": "An unexpected error occurred."
+      "unknown": "An unexpected error occurred.",
+      "invalid_auth": "The API key was rejected.",
+      "cannot_connect": "Unable to connect to EcoTerm."
     },
     "abort": {
-      "already_configured": "This EcoTerm account is already configured."
+      "already_configured": "This EcoTerm account is already configured.",
+      "reauth_successful": "The API key was updated."
     }
   },
   "entity": {

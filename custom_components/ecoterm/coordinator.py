@@ -23,7 +23,12 @@ class EcoTermCoordinator(DataUpdateCoordinator[EcoTermData]):
             _LOGGER,
             config_entry=entry,
             name=DOMAIN,
-            update_interval=timedelta(hours=entry.data[CONF_REQUEST_FREQUENCY])
+            update_interval=timedelta(
+                hours=entry.options.get(
+                    CONF_REQUEST_FREQUENCY,
+                    entry.data.get(CONF_REQUEST_FREQUENCY, 1),
+                )
+            )
         )
         self.client = client
         self.latest_readings: dict[int, Reading] = {}

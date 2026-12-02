@@ -3,42 +3,47 @@
     "step": {
       "user": {
         "title": "EcoTerm",
-        "description": "Zadejte klíč API a interval mezi požadavky na data v hodinách.",
+        "description": "Zadejte API klíč a interval mezi požadavky na data v hodinách.",
         "data": {
-          "api_key": "Klíč API",
+          "api_key": "API klíč",
+          "request_frequency": "Interval požadavků"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Opětovné ověření EcoTerm",
+        "description": "Zadejte platný API klíč EcoTerm.",
+        "data": {
+          "api_key": "API klíč"
+        }
+      },
+      "init": {
+        "title": "Možnosti EcoTerm",
+        "description": "Nastavte interval mezi požadavky na data v hodinách.",
+        "data": {
           "request_frequency": "Interval požadavků"
         }
       }
     },
     "error": {
-      "unknown": "Došlo k neočekávané chybě."
+      "unknown": "Došlo k neočekávané chybě.",
+      "invalid_auth": "API klíč byl odmítnut.",
+      "cannot_connect": "Nelze se připojit k EcoTerm."
     },
     "abort": {
-      "already_configured": "Tento účet EcoTerm je již nakonfigurován."
+      "already_configured": "Tento účet EcoTerm je již nakonfigurován.",
+      "reauth_successful": "API klíč byl aktualizován."
     }
   },
   "entity": {
     "sensor": {
-      "meter_reading": {
-        "name": "Odečet měřidla"
-      },
-      "consumption": {
-        "name": "Spotřeba"
-      },
-      "adjusted_consumption": {
-        "name": "Upravená spotřeba"
-      },
-      "period_start": {
-        "name": "Začátek období"
-      },
-      "period_end": {
-        "name": "Konec období"
-      }
+      "meter_reading": { "name": "Odečet měřidla" },
+      "consumption": { "name": "Spotřeba" },
+      "adjusted_consumption": { "name": "Upravená spotřeba" },
+      "period_start": { "name": "Začátek období" },
+      "period_end": { "name": "Konec období" }
     },
     "binary_sensor": {
-      "meter_problem": {
-        "name": "Problém měřidla"
-      }
+      "meter_problem": { "name": "Problém měřidla" }
     }
   }
 }
