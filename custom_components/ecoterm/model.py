@@ -109,11 +109,11 @@ class BuildingStatus(IntFlag):
 class Reading:
     start_date: str
     end_date: str
-    reading_initial_value: float
+    reading_initial_value: float | None
     reading_final_value: float
     upload_id: int
     meter_id: int
-    value: float
+    value: float | None
     adjusted_value: float | None
     year: int
     month: int
@@ -176,11 +176,19 @@ class Reading:
         return cls(
             start_date=data["startDate"],
             end_date=data["endDate"],
-            reading_initial_value=float(data["readingInitialValue"]),
+            reading_initial_value=(
+                float(data["readingInitialValue"])
+                if data.get("readingInitialValue") is not None
+                else None
+            ),
             reading_final_value=float(data["readingFinalValue"]),
             upload_id=data["uploadId"],
             meter_id=data["meterId"],
-            value=float(data["value"]),
+            value=(
+                float(data["value"])
+                if data.get("value") is not None
+                else None
+            ),
             adjusted_value=(
                 float(data["adjustedValue"])
                 if data.get("adjustedValue") is not None
@@ -206,7 +214,6 @@ class Reading:
                 else None
             ),
         )
-
 
 @dataclass(frozen=True, slots=True)
 class Building:
